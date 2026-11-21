@@ -23,13 +23,12 @@ export default function GalleryExplorer({ products, filters, totals }: Props) {
   const [, startTransition] = useTransition()
 
   const counts = useMemo(() => {
-    const map: Record<string, number> = {}
-    let all = 0
+    const map: Record<string, number> = { all: 0 }
     for (const item of totals) {
       map[item.slug] = item.count
-      all += item.count
+      map.all += item.count
     }
-    return { ...map, all }
+    return map
   }, [totals])
 
   const visible = useMemo(() => {
