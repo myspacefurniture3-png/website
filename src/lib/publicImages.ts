@@ -13,6 +13,7 @@ export function publicImageExists(src: string) {
   if (
     src.startsWith('/Website/') ||
     src.startsWith('/homepage/') ||
+    src.startsWith('/new/') ||
     src.startsWith('/products/') ||
     src.startsWith('/images/') ||
     src.startsWith('/videos/') ||
@@ -38,4 +39,27 @@ export function publicImageExists(src: string) {
 export function filterAvailableImages(images: GalleryItem[], limit?: number) {
   const available = images.filter((item) => item?.src && publicImageExists(item.src))
   return typeof limit === 'number' ? available.slice(0, limit) : available
+}
+
+/** Collection pages use the new photo set only. */
+export function isCollectionPhoto(src: string) {
+  if (!src) return false
+  const path = src.startsWith('http') ? src.replace(/^https?:\/\/[^/]+/i, '') : src
+  return path.split('?')[0].startsWith('/new/')
+}
+
+/** Photos a collection page should show from the new set. */
+export function collectionImages(category: {
+  title: string
+  heroImage?: string
+  gallery?: GalleryItem[]
+}): GalleryItem[] {
+  const gallery = (category.gallery || []).filter((item) => isCollectionPhoto(item.src))
+  const hero =
+    category.heroImage &&
+    isCollectionPhoto(category.heroImage) &&
+    !gallery.some((item) => item.src === category.heroImage)
+      ? [{ src: category.heroImage, alt: category.title }]
+      : []
+  return filterAvailableImages([...hero, ...gallery])
 }

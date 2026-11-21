@@ -204,33 +204,115 @@ a {
 
 @keyframes categoryKenBurns {
   0% {
-    transform: scale(1.14) translate3d(2.4%, 1.2%, 0);
+    transform: scale(1.04) translate3d(0.8%, 0.3%, 0);
   }
   50% {
-    transform: scale(1.26) translate3d(-3.2%, -2.2%, 0);
+    transform: scale(1.09) translate3d(-1%, -0.6%, 0);
   }
   100% {
-    transform: scale(1.14) translate3d(2.4%, 1.2%, 0);
+    transform: scale(1.04) translate3d(0.8%, 0.3%, 0);
   }
 }
 
 @keyframes categoryKenBurnsAlt {
   0% {
-    transform: scale(1.16) translate3d(-2.6%, 0.6%, 0);
+    transform: scale(1.05) translate3d(-0.8%, 0.2%, 0);
   }
   50% {
-    transform: scale(1.28) translate3d(3%, -2.4%, 0);
+    transform: scale(1.1) translate3d(1%, -0.7%, 0);
   }
   100% {
-    transform: scale(1.16) translate3d(-2.6%, 0.6%, 0);
+    transform: scale(1.05) translate3d(-0.8%, 0.2%, 0);
+  }
+}
+
+@keyframes categoryStageNext {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes categoryStagePrev {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes categoryReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes categoryFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
 .category-kenburns {
-  animation: categoryKenBurns 9s ease-in-out infinite;
+  animation: categoryKenBurns 22s ease-in-out infinite;
   opacity: 1;
-  filter: saturate(1.15) contrast(1.06);
   will-change: transform;
+}
+
+.category-stage-next,
+.category-stage-prev {
+  position: absolute;
+  inset: 0;
+}
+
+.category-stage-next {
+  animation: categoryStageNext 0.45s ease;
+}
+
+.category-stage-prev {
+  animation: categoryStagePrev 0.45s ease;
+}
+
+.category-reveal {
+  animation: categoryReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.category-tile-enter {
+  animation: categoryFade 0.7s ease both;
+}
+
+.category-lightbox {
+  animation: categoryFade 0.28s ease;
+}
+
+.category-thumb {
+  transition: opacity 0.4s ease, box-shadow 0.4s ease;
+}
+
+.category-thumb-active {
+  box-shadow: 0 0 0 2px #2c241c;
+  opacity: 1;
+}
+
+.category-grid-card img {
+  transition: transform 0.6s ease;
+}
+
+.category-grid-card:hover img {
+  transform: scale(1.03);
+}
+
+.category-tile {
+  transition: box-shadow 0.6s ease;
 }
 
 .category-kenburns-alt {
@@ -240,8 +322,19 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-kenburns,
   .animate-image-drift,
-  .category-kenburns {
+  .category-kenburns,
+  .category-stage-next,
+  .category-stage-prev,
+  .category-reveal,
+  .category-tile-enter,
+  .category-lightbox {
     animation: none !important;
+  }
+
+  .category-thumb,
+  .category-grid-card img,
+  .category-tile {
+    transition: none !important;
   }
 }
 

@@ -2,7 +2,7 @@ import { client } from './client'
 import { categoriesQuery, postBySlugQuery, postsQuery } from './queries'
 import { FALLBACK_CATEGORIES } from '@/lib/fallbackCategories'
 import { CATEGORY_SLUG_REMAP, MAIN_CATEGORIES, SOFA_GALLERY_SLUGS } from '@/lib/catalog'
-import { filterAvailableImages, publicImageExists } from '@/lib/publicImages'
+import { filterAvailableImages, isCollectionPhoto, publicImageExists } from '@/lib/publicImages'
 import { blogs } from '@/data/blogs'
 import type { Category, GalleryItem, Post } from '@/lib/types'
 
@@ -132,7 +132,12 @@ function finalizeCategories(categories: Category[]): Category[] {
     if (outdoor) bySlug.set('outdoor', presentCategory(normalizeCategory(outdoor)))
   }
 
-  return MAIN_CATEGORIES.map((item) => bySlug.get(item.slug)).filter((item): item is Category => Boolean(item))
+  return MAIN_CATEGORIES.map((item) => bySlug.get(item.slug))
+    .filter((item): item is Category => Boolean(item))
+    .map((item) => ({
+      ...item,
+      gallery: item.gallery.filter((image) => isCollectionPhoto(image.src)),
+    }))
 }
 
 export async function getCategories(): Promise<Category[]> {

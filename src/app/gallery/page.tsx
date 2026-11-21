@@ -2,6 +2,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import GalleryExplorer, { type GalleryProduct } from '@/components/GalleryExplorer'
 import { getCategories } from '@/sanity/fetch'
+import { collectionImages } from '@/lib/publicImages'
 
 export const revalidate = 60
 
@@ -27,14 +28,19 @@ export default async function Gallery() {
       label: category.navLabel || category.title,
     }))
 
-  const seen = new Set<string>()
+  const totals = categories
+    .filter((category) => category.showInNav !== false)
+    .map((category) => ({
+      slug: category.slug,
+      label: category.navLabel || category.title,
+      count: collectionImages(category).length,
+    }))
+
   const products: GalleryProduct[] = []
 
   for (const category of categories) {
-    const gallery = category.gallery || []
-    gallery.forEach((item, index) => {
-      if (!item?.src || seen.has(item.src)) return
-      seen.add(item.src)
+    if (category.showInNav === false) continue
+    collectionImages(category).forEach((item, index) => {
       products.push({
         id: `${category.slug}-${index}-${item.src}`,
         src: item.src,
@@ -53,12 +59,12 @@ export default async function Gallery() {
           <p className="text-[12px] uppercase tracking-[0.22em] text-[#1a1a1a]/75 mb-4 font-sans font-medium">Shop</p>
           <h1 className="font-serif text-5xl md:text-7xl font-light tracking-wide">Gallery</h1>
           <p className="mt-5 max-w-xl mx-auto text-sm md:text-base text-[#1a1a1a]/75 font-light leading-relaxed">
-            Filter by collection, then open a piece or shop the full category.
+            Swipe through the photos, or show more of the grid. Filter by collection whenever you want a shorter set.
           </p>
         </div>
 
         <div className="pb-24 md:pb-32">
-          <GalleryExplorer products={products} filters={filters} />
+          <GalleryExplorer products={products} filters={filters} totals={totals} />
         </div>
       </main>
       <Footer />
