@@ -1,4 +1,5 @@
 import type { GalleryItem } from '@/lib/types'
+import { NEW_COLLECTION_ASSET_FILES } from '@/lib/newCollectionAssets'
 
 /**
  * Prefer trusting public URL paths in production.
@@ -45,7 +46,9 @@ export function filterAvailableImages(images: GalleryItem[], limit?: number) {
 export function isCollectionPhoto(src: string) {
   if (!src) return false
   const path = src.startsWith('http') ? src.replace(/^https?:\/\/[^/]+/i, '') : src
-  return path.split('?')[0].startsWith('/new/')
+  if (path.split('?')[0].startsWith('/new/')) return true
+  const assetFile = src.match(/cdn\.sanity\.io\/images\/[^/]+\/[^/]+\/([^/?#]+)/i)?.[1]
+  return Boolean(assetFile && NEW_COLLECTION_ASSET_FILES.has(assetFile))
 }
 
 /** Photos a collection page should show from the new set. */
