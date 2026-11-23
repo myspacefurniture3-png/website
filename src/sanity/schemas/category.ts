@@ -25,7 +25,7 @@ export const category = defineType({
       title: 'Nav label (short)',
       type: 'string',
       group: 'content',
-      description: 'Short label. Live collections: Sofas & Sectionals, Bedroom Sets, Dining Sets, Kids & Bunk Beds, Outdoor.',
+      description: 'Short label. Live collections: Sofas & Sectionals, Bedroom Sets, Dining Sets, Kids & Bunk Beds, Outdoor, Vanities, Recliners, Box Beds.',
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -35,7 +35,7 @@ export const category = defineType({
       group: 'content',
       options: { source: 'title', maxLength: 96 },
       description:
-        'Live slugs: sofas-sectionals, bedroom-sets, dining-sets, kids-bunk-beds, outdoor. Retired slugs redirect and should stay unpublished.',
+        'Live slugs: sofas-sectionals, bedroom-sets, dining-sets, kids-bunk-beds, outdoor, vanities, recliners, box-beds. Retired slugs redirect and should stay unpublished.',
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -128,7 +128,7 @@ export const category = defineType({
       type: 'number',
       group: 'settings',
       initialValue: 0,
-      description: 'Lower numbers appear first. Live order: 1 Sofas, 2 Bedroom, 3 Dining, 4 Kids, 5 Outdoor.',
+      description: 'Lower numbers appear first. Live order: 1 Sofas, 2 Bedroom, 3 Dining, 4 Kids, 5 Outdoor, 6 Vanities, 7 Recliners, 8 Box Beds.',
     }),
     defineField({
       name: 'showInNav',
@@ -136,7 +136,7 @@ export const category = defineType({
       type: 'boolean',
       group: 'settings',
       description:
-        'Turn off for retired collections (mattresses, vanities, custom, leather sectionals, fabric sectionals). Only the five live slugs are published on the site and in the sitemap.',
+        'Turn off for retired collections (mattresses, custom, leather sectionals, fabric sectionals). Live collections stay on.',
       initialValue: true,
     }),
   ],

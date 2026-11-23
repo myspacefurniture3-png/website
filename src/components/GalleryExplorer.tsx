@@ -63,11 +63,12 @@ export default function GalleryExplorer({ products, filters, totals }: Props) {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 mb-10 md:mb-14">
-        <div className="flex flex-wrap items-center justify-center gap-x-5 md:gap-x-7 gap-y-3 border-y border-black/15 py-5">
+        <div className="overflow-x-auto border-y border-black/15 py-5 [scrollbar-width:none]">
+          <div className="flex w-max min-w-full flex-nowrap items-center justify-center gap-x-4 md:gap-x-5 xl:gap-x-6">
           <button
             type="button"
             onClick={() => startTransition(() => setActiveFilter('all'))}
-            className={`text-[11px] md:text-[12px] uppercase tracking-[0.18em] font-sans font-medium transition ${
+            className={`shrink-0 whitespace-nowrap text-[11px] md:text-[12px] uppercase tracking-[0.12em] xl:tracking-[0.16em] font-sans font-medium transition ${
               activeFilter === 'all'
                 ? 'text-[#1a1a1a] underline underline-offset-8 decoration-black/80'
                 : 'text-[#1a1a1a]/75 hover:text-[#1a1a1a]'
@@ -80,7 +81,7 @@ export default function GalleryExplorer({ products, filters, totals }: Props) {
               key={filter.slug}
               type="button"
               onClick={() => startTransition(() => setActiveFilter(filter.slug))}
-              className={`text-[11px] md:text-[12px] uppercase tracking-[0.18em] font-sans font-medium transition ${
+              className={`shrink-0 whitespace-nowrap text-[11px] md:text-[12px] uppercase tracking-[0.12em] xl:tracking-[0.16em] font-sans font-medium transition ${
                 activeFilter === filter.slug
                   ? 'text-[#1a1a1a] underline underline-offset-8 decoration-black/80'
                   : 'text-[#1a1a1a]/75 hover:text-[#1a1a1a]'
@@ -89,6 +90,7 @@ export default function GalleryExplorer({ products, filters, totals }: Props) {
               {filter.label} ({counts[filter.slug] || 0})
             </button>
           ))}
+          </div>
         </div>
       </div>
 

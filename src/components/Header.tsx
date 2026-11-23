@@ -165,8 +165,8 @@ export default function Header() {
       </div>
 
       <header className="relative w-full bg-white/95 backdrop-blur-md border-b border-[#e8e0d8]">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative flex items-center justify-between gap-3 h-[72px] lg:h-[84px]">
+        <div className="max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6">
+          <div className="relative flex items-center justify-between gap-3 h-[72px]">
             <div className="flex items-center gap-3 shrink-0">
               <button
                 className="lg:hidden p-1.5 -ml-1"
@@ -197,22 +197,24 @@ export default function Header() {
             </div>
 
             <nav
-              className="hidden lg:flex flex-1 items-center justify-center gap-x-3 xl:gap-x-6 min-w-0"
+              className="hidden lg:block min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]"
               aria-label="Shop categories"
             >
-              {PRIMARY_NAV.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`text-[10px] xl:text-[11px] uppercase tracking-[0.08em] xl:tracking-[0.12em] font-sans font-medium whitespace-nowrap transition-colors duration-300 ${
-                    isActive(item.href)
-                      ? 'text-[#8B6B56]'
-                      : 'text-[#2c241c] hover:text-[#8B6B56]'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
+              <div className="flex w-max min-w-full flex-nowrap items-center justify-center gap-x-2 xl:gap-x-3 2xl:gap-x-4">
+                {[...PRIMARY_NAV, { href: '/contact', label: 'Contact' }].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`text-[10px] xl:text-[11px] 2xl:text-[12px] uppercase tracking-[0.04em] xl:tracking-[0.08em] font-sans font-medium whitespace-nowrap transition-colors duration-300 ${
+                      isActive(item.href)
+                        ? 'text-[#8B6B56]'
+                        : 'text-[#2c241c] hover:text-[#8B6B56]'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             </nav>
 
             <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
@@ -230,19 +232,6 @@ export default function Header() {
                   <path strokeLinecap="round" d="M20 20l-3-3" />
                 </svg>
               </button>
-              <Link
-                href="/contact"
-                className="p-2.5 text-[#2c241c] hover:text-[#8B6B56] transition-colors"
-                aria-label="Contact us"
-              >
-                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z"
-                  />
-                </svg>
-              </Link>
               <a
                 href="tel:+19166611073"
                 className="p-2.5 text-[#2c241c] hover:text-[#8B6B56] transition-colors"

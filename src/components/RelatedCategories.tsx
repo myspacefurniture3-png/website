@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { sizedImage } from '@/lib/publicImages'
 
 export type RelatedCategoryItem = {
   title: string
@@ -27,7 +28,7 @@ export default function RelatedCategories({ items }: { items: RelatedCategoryIte
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#e8e0d8] shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={item.image}
+                  src={sizedImage(item.image, 900)}
                   alt={item.title}
                   className="absolute inset-0 h-full w-full object-cover category-kenburns"
                   loading="lazy"

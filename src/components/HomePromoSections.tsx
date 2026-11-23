@@ -1,7 +1,36 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { SHOWROOM_MAPS_URL } from '@/lib/site'
+import { sizedImage } from '@/lib/publicImages'
+
+const CUSTOM_SLIDES = [
+  {
+    src: 'https://cdn.sanity.io/images/p3lp3hwm/production/d21af07d771cd3904f9edb0012f6fa2c2b9a84c1-1811x868.png',
+    alt: 'Custom sofa and living room seating',
+  },
+  {
+    src: 'https://cdn.sanity.io/images/p3lp3hwm/production/f8908d950d97a5e5d5382daa0e4bd1c2acc64494-1086x1448.png',
+    alt: 'Custom bedroom suite',
+  },
+  {
+    src: 'https://cdn.sanity.io/images/p3lp3hwm/production/72365f92a8f6d66de45a8f95808071fb0a361cc8-1312x1199.png',
+    alt: 'Custom dining set',
+  },
+  {
+    src: 'https://cdn.sanity.io/images/p3lp3hwm/production/291fe3f548d8421fd6f1d7dc3b813ba82a31c22f-1448x1086.png',
+    alt: 'Custom recliner seating',
+  },
+  {
+    src: 'https://cdn.sanity.io/images/p3lp3hwm/production/668cfe7e5a6a1f04e1786b65f2df27788ebcbb92-1567x1004.png',
+    alt: 'Custom outdoor furniture',
+  },
+  {
+    src: 'https://cdn.sanity.io/images/p3lp3hwm/production/cafe3d9251b99d9c959cc3fe1042da4a14e9f4f8-1312x1199.png',
+    alt: 'Custom storage bed',
+  },
+] as const
 
 export function PromoBanner() {
   return (
@@ -29,18 +58,51 @@ export function PromoBanner() {
 }
 
 export function CustomFurnitureBanner() {
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActive((current) => (current + 1) % CUSTOM_SLIDES.length)
+    }, 4500)
+    return () => window.clearInterval(timer)
+  }, [])
+
   return (
     <section className="bg-white py-16 md:py-24">
       <div className="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-10">
         <div className="grid lg:grid-cols-2 gap-0 overflow-hidden rounded-xl bg-[#F8F5F2]">
-          <div className="relative min-h-[280px] lg:min-h-[420px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/homepage/IMG_4543.PNG"
-              alt="Custom curved sectional and lounge seating"
-              className="absolute inset-0 h-full w-full object-cover"
-              loading="lazy"
-            />
+          <div className="relative min-h-[280px] lg:min-h-[420px] bg-[#e8e0d8]">
+            {CUSTOM_SLIDES.map((slide, index) => (
+              <div
+                key={slide.src}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                  index === active ? 'opacity-100' : 'opacity-0'
+                }`}
+                aria-hidden={index !== active}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={sizedImage(slide.src, 1400)}
+                  alt={slide.alt}
+                  className="h-full w-full object-cover"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              </div>
+            ))}
+            <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+              {CUSTOM_SLIDES.map((slide, index) => (
+                <button
+                  key={slide.src}
+                  type="button"
+                  aria-label={`Show photo ${index + 1}`}
+                  aria-current={index === active}
+                  onClick={() => setActive(index)}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${
+                    index === active ? 'w-7 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
           <div className="flex flex-col justify-center px-8 sm:px-12 lg:px-14 py-12 lg:py-16">
             <h2 className="font-serif text-3xl md:text-4xl lg:text-[2.6rem] text-[#2c241c] font-light tracking-tight leading-tight">

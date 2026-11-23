@@ -42,6 +42,13 @@ export function filterAvailableImages(images: GalleryItem[], limit?: number) {
   return typeof limit === 'number' ? available.slice(0, limit) : available
 }
 
+/** Smaller Sanity rendition so collection grids can load every photo. */
+export function sizedImage(src: string, width: number) {
+  if (!src.includes('cdn.sanity.io/images/')) return src
+  const base = src.split('?')[0]
+  return `${base}?w=${width}&auto=format&q=75&fit=max`
+}
+
 /** Collection pages use the new photo set only. */
 export function isCollectionPhoto(src: string) {
   if (!src) return false

@@ -37,7 +37,6 @@ const nextConfig = {
       { source: "/dining-tables", destination: "/dining-sets", permanent: true },
       { source: "/bunk-beds", destination: "/kids-bunk-beds", permanent: true },
       { source: "/mattresses", destination: "/bedroom-sets", permanent: true },
-      { source: "/vanities", destination: "/gallery", permanent: true },
       { source: "/custom-furniture", destination: "/contact", permanent: true },
     ];
   },

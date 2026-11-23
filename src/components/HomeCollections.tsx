@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { MAIN_CATEGORIES } from '@/lib/catalog'
+import { sizedImage } from '@/lib/publicImages'
 
 const SHOP_BY_CATEGORY = MAIN_CATEGORIES.map((item) => ({
   title: item.title,
@@ -45,7 +46,7 @@ function CategoryTile({
       <div className={`relative ${aspect} overflow-hidden rounded-2xl bg-[#e8e0d8] shadow-sm`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={image}
+          src={sizedImage(image, 900)}
           alt={title}
           className={`absolute inset-0 h-full w-full object-cover ${driftClass}`}
           style={motionIndex === undefined ? undefined : { animationDelay: `${motionIndex * -3.5}s` }}
@@ -97,7 +98,7 @@ export default function HomeCollections({
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-5 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
             {shopItems.map((item, index) => (
               <CategoryTile
                 key={item.title}
@@ -106,7 +107,7 @@ export default function HomeCollections({
                 image={item.image}
                 count={counts[item.slug]}
                 motionIndex={index}
-                wide={index === shopItems.length - 1}
+                wide={shopItems.length % 2 === 1 && index === shopItems.length - 1}
               />
             ))}
           </div>

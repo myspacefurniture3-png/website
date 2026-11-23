@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { sizedImage } from '@/lib/publicImages'
 
 export type BrowserPhoto = {
   id: string
@@ -124,11 +125,11 @@ export default function PhotoBrowser({ photos, emptyLabel }: Props) {
             <div className={`absolute inset-0 ${direction > 0 ? 'category-stage-next' : 'category-stage-prev'}`} key={current.src}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={current.src}
+                src={sizedImage(current.src, 1600)}
                 alt={current.alt}
                 draggable={false}
                 fetchPriority="high"
-                className="h-full w-full object-cover select-none"
+                className="h-full w-full object-contain select-none"
                 onError={() => hide(current.src)}
               />
             </div>
@@ -198,9 +199,8 @@ export default function PhotoBrowser({ photos, emptyLabel }: Props) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={photo.src}
+                  src={sizedImage(photo.src, 320)}
                   alt=""
-                  loading="lazy"
                   decoding="async"
                   fetchPriority="low"
                   draggable={false}
@@ -238,11 +238,11 @@ export default function PhotoBrowser({ photos, emptyLabel }: Props) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={photo.src}
+                  src={sizedImage(photo.src, 900)}
                   alt={photo.alt}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                   onError={() => hide(photo.src)}
                 />
               </button>
@@ -332,7 +332,7 @@ export default function PhotoBrowser({ photos, emptyLabel }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={lightbox.src}
-              src={lightbox.src}
+              src={sizedImage(lightbox.src, 1800)}
               alt={lightbox.alt}
               draggable={false}
               className="max-h-[78vh] max-w-full object-contain"

@@ -1,5 +1,5 @@
 /**
- * Align published Sanity category fields with the five live collections.
+ * Align published Sanity category fields with the live collections.
  * Updates slug, title, nav label, page URL, order, and showInNav.
  * Does not replace gallery photos.
  *
@@ -59,7 +59,6 @@ const HIDE = [
   { id: 'category-leather-sectionals', pageUrl: `${SITE_URL}/sofas-sectionals` },
   { id: 'category-fabric-sectionals', pageUrl: `${SITE_URL}/sofas-sectionals` },
   { id: 'category-mattresses', pageUrl: `${SITE_URL}/bedroom-sets` },
-  { id: 'category-vanities', pageUrl: `${SITE_URL}/gallery` },
   { id: 'category-custom-furniture', pageUrl: `${SITE_URL}/contact` },
 ]
 
