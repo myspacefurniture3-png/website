@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import Image from 'next/image'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import Typewriter from '@/components/Typewriter'
+import AboutHero from '@/components/AboutHero'
 import { SHOWROOM_MAPS_URL, SITE_URL, absoluteUrl } from '@/lib/site'
 
 const ABOUT_IMAGE = '/Website/IMG_4546.PNG'
@@ -140,35 +140,7 @@ export default function About() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
       />
       <Header />
-
-      <section className="relative w-full min-h-[60vh] md:min-h-[80vh] flex items-center justify-center overflow-hidden">
-        <video autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover">
-          <source src="/videos/hero2.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-black/50 z-10" />
-        <div className="relative z-20 w-full flex flex-col items-center justify-center text-center px-4">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-white/70 mb-4">Our Showroom</p>
-          <h1 className="text-3xl md:text-5xl font-playfair font-light text-white mb-4 tracking-wide">
-            Myy Space Furniture
-          </h1>
-          <span className="text-lg md:text-2xl font-playfair font-light text-white/90 mb-6">
-            <Typewriter
-              words={[
-                'Your trusted partner in creating beautiful, comfortable spaces.',
-                'Quality furniture for every room in your home.',
-                'Serving Northern California since 2016.',
-                'Discover premium mattresses and custom furniture today.',
-                'Transform your space with our curated collection of furniture.',
-              ]}
-              typingSpeed={80}
-              deletingSpeed={40}
-              delay={1200}
-              loop={true}
-              className="inline"
-            />
-          </span>
-        </div>
-      </section>
+      <AboutHero />
 
       <main className="bg-[#f8f6f3] text-[#1a1a1a]">
         <section className="py-20 md:py-28">

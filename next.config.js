@@ -62,7 +62,8 @@ const nextConfig = {
         ],
       },
       {
-        source: "/((?!studio).*)",
+        // Keep CSP off static media so hero videos are not affected by document policy headers
+        source: "/((?!studio|videos/).*)",
         headers: [
           {
             key: "Content-Security-Policy",
@@ -128,6 +129,9 @@ const nextConfig = {
                 " wss://*.api.sanity.io",
 
               "worker-src 'self' blob:",
+
+              // About / home hero videos
+              "media-src 'self' blob:",
             ].join("; "),
           },
         ],
