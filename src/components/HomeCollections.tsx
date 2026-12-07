@@ -4,7 +4,14 @@ import Link from 'next/link'
 import { MAIN_CATEGORIES } from '@/lib/catalog'
 import { sizedImage } from '@/lib/publicImages'
 
-const SHOP_BY_CATEGORY = MAIN_CATEGORIES.flatMap((item) => {
+type ShopCategory = {
+  title: string
+  href: string
+  image: string
+  slug: string
+}
+
+const SHOP_BY_CATEGORY: ShopCategory[] = MAIN_CATEGORIES.flatMap((item): ShopCategory[] => {
   if ('children' in item && item.children?.length) {
     return item.children.map((child) => ({
       title: child.title,
