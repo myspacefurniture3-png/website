@@ -12,10 +12,13 @@ export const revalidate = 60
 const RESERVED = new Set([
   'about',
   'contact',
+  'custom',
   'faq',
   'financing',
   'gallery',
   'blog',
+  'sofas',
+  'sectionals',
   'studio',
   'api',
   'credits',

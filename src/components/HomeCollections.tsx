@@ -4,12 +4,24 @@ import Link from 'next/link'
 import { MAIN_CATEGORIES } from '@/lib/catalog'
 import { sizedImage } from '@/lib/publicImages'
 
-const SHOP_BY_CATEGORY = MAIN_CATEGORIES.map((item) => ({
-  title: item.title,
-  href: item.href,
-  image: item.image,
-  slug: item.slug,
-}))
+const SHOP_BY_CATEGORY = MAIN_CATEGORIES.flatMap((item) => {
+  if ('children' in item && item.children?.length) {
+    return item.children.map((child) => ({
+      title: child.title,
+      href: child.href,
+      image: item.image,
+      slug: item.slug,
+    }))
+  }
+  return [
+    {
+      title: item.title,
+      href: item.href,
+      image: item.image,
+      slug: item.slug,
+    },
+  ]
+})
 
 function CategoryTile({
   title,

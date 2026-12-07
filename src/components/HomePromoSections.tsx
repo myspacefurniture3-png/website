@@ -68,7 +68,7 @@ export function CustomFurnitureBanner() {
   }, [])
 
   return (
-    <section className="bg-white py-16 md:py-24">
+    <section id="custom" className="bg-white py-16 md:py-24 scroll-mt-28">
       <div className="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-10">
         <div className="grid lg:grid-cols-2 gap-0 overflow-hidden rounded-xl bg-[#F8F5F2]">
           <div className="relative min-h-[280px] lg:min-h-[420px] bg-[#e8e0d8]">
@@ -133,7 +133,7 @@ export function CustomFurnitureBanner() {
             </div>
 
             <Link
-              href="/contact"
+              href="/custom"
               className="mt-10 inline-flex items-center justify-center gap-2 self-start bg-[#8B6B56] hover:bg-[#7a5c49] text-white text-[12px] uppercase tracking-[0.16em] font-sans font-medium px-7 py-3.5 transition-colors duration-300"
             >
               Customize Your Furniture <span aria-hidden>→</span>
@@ -291,7 +291,7 @@ export function ShowroomSection() {
             </h2>
             <div className="mt-5 space-y-1 text-[14px] text-[#2c241c] font-light">
               <p>Mon – Sat: 10:00 AM – 7:00 PM</p>
-              <p>Sunday: 11:00 AM – 6:00 PM</p>
+              <p>Sunday: 10:00 AM – 5:00 PM</p>
               <a href="tel:+19166611073" className="block pt-2 text-[#2c241c] hover:text-[#8B6B56] transition-colors">
                 (916) 661-1073
               </a>

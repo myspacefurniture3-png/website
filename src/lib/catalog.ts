@@ -1,12 +1,23 @@
+import {
+  SECTIONAL_ASSET_FILES,
+  SOFA_ASSET_FILES,
+  sofaSectionalAssetName,
+} from '@/lib/sofaSectionalAssets'
+
 /** Customer-facing collections shown in the nav, homepage, and footer. */
 export const MAIN_CATEGORIES = [
   {
     title: 'Sofas & Sectionals',
     slug: 'sofas-sectionals',
-    href: '/sofas-sectionals',
+    // Parent is a dropdown label only — not a page URL.
+    href: '',
     image: 'https://cdn.sanity.io/images/p3lp3hwm/production/d21af07d771cd3904f9edb0012f6fa2c2b9a84c1-1811x868.png',
     subtitle: 'Sofas, loveseats, and sectionals for living rooms that gather.',
     order: 1,
+    children: [
+      { title: 'Sofas', href: '/sofas' },
+      { title: 'Sectionals', href: '/sectionals' },
+    ],
   },
   {
     title: 'Bedroom Sets',
@@ -68,6 +79,11 @@ export const MAIN_CATEGORIES = [
 
 export type MainCategorySlug = (typeof MAIN_CATEGORIES)[number]['slug']
 
+export type MainCategoryChild = {
+  title: string
+  href: string
+}
+
 /** Older sectional collections folded into Sofas & Sectionals, then dropped. */
 export const SOFA_GALLERY_SLUGS = ['leather-sectionals', 'fabric-sectionals'] as const
 
@@ -76,4 +92,29 @@ export const CATEGORY_SLUG_REMAP: Record<string, string> = {
   loveseats: 'sofas-sectionals',
   'dining-tables': 'dining-sets',
   'bunk-beds': 'kids-bunk-beds',
+}
+
+/** Split Sofas & Sectionals gallery using the classified CDN asset list. */
+export function filterSofaSectionalGallery<T extends { src: string; alt?: string }>(
+  images: T[],
+  view: 'sofas' | 'sectionals'
+): T[] {
+  const isSectional = (item: T) => {
+    const asset = sofaSectionalAssetName(item.src)
+    if (SECTIONAL_ASSET_FILES.has(asset)) return true
+    if (SOFA_ASSET_FILES.has(asset)) return false
+    return /sectional/i.test(item.alt || '') || /sectional/i.test(item.src || '')
+  }
+
+  const isSofa = (item: T) => {
+    const asset = sofaSectionalAssetName(item.src)
+    if (SOFA_ASSET_FILES.has(asset)) return true
+    if (SECTIONAL_ASSET_FILES.has(asset)) return false
+    return /sofa|loveseat/i.test(item.alt || '') && !/sectional/i.test(item.alt || '')
+  }
+
+  const filtered = view === 'sectionals' ? images.filter(isSectional) : images.filter(isSofa)
+
+  // Prefer a true split; only fall back if the classified set misses everything.
+  return filtered.length > 0 ? filtered : images
 }

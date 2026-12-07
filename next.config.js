@@ -31,13 +31,14 @@ const nextConfig = {
 
   async redirects() {
     return [
-      { source: "/loveseats", destination: "/sofas-sectionals", permanent: true },
-      { source: "/leather-sectionals", destination: "/sofas-sectionals", permanent: true },
-      { source: "/fabric-sectionals", destination: "/sofas-sectionals", permanent: true },
+      { source: "/sofas-sectionals", destination: "/sofas", permanent: true },
+      { source: "/loveseats", destination: "/sofas", permanent: true },
+      { source: "/leather-sectionals", destination: "/sectionals", permanent: true },
+      { source: "/fabric-sectionals", destination: "/sectionals", permanent: true },
       { source: "/dining-tables", destination: "/dining-sets", permanent: true },
       { source: "/bunk-beds", destination: "/kids-bunk-beds", permanent: true },
       { source: "/mattresses", destination: "/bedroom-sets", permanent: true },
-      { source: "/custom-furniture", destination: "/contact", permanent: true },
+      { source: "/custom-furniture", destination: "/custom", permanent: true },
     ];
   },
 

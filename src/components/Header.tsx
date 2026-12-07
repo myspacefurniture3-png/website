@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { useCategories } from '@/components/CategoriesProvider'
 import { SHOWROOM_MAPS_URL } from '@/lib/site'
-import { MAIN_CATEGORIES } from '@/lib/catalog'
+import { MAIN_CATEGORIES, type MainCategoryChild } from '@/lib/catalog'
 import SocialFollowButtons from '@/components/SocialFollowButtons'
 
 const ANNOUNCEMENTS = [
@@ -55,12 +55,24 @@ function AnnouncementIcon({ name }: { name: (typeof ANNOUNCEMENTS)[number]['icon
   )
 }
 
-const PRIMARY_NAV = [
+type NavItem = {
+  href: string
+  label: string
+  children?: MainCategoryChild[]
+}
+
+const PRIMARY_NAV: NavItem[] = [
   { href: '/', label: 'Home' },
-  ...MAIN_CATEGORIES.map((item) => ({
-    href: item.href,
-    label: item.title,
-  })),
+  { href: '/custom', label: 'Custom' },
+  ...MAIN_CATEGORIES.map((item) => {
+    const children = 'children' in item ? [...item.children] : undefined
+    return {
+      // Parents with dropdowns use a non-URL key so the label is never navigable.
+      href: children?.length ? `nav:${item.slug}` : item.href,
+      label: item.title,
+      children,
+    }
+  }),
 ]
 
 const utilityLinks = [
@@ -79,16 +91,27 @@ export default function Header() {
     href: `/${item.slug}`,
     label: item.navLabel || item.title,
   }))
+  const childLinks = PRIMARY_NAV.flatMap((item) =>
+    (item.children || []).map((child) => ({ href: child.href, label: child.title }))
+  )
   const allSearchLinks = [
-    ...PRIMARY_NAV,
-    ...shopLinks,
+    ...PRIMARY_NAV.filter((item) => !item.children?.length).map(({ href, label }) => ({ href, label })),
+    ...childLinks,
+    ...shopLinks.filter((item) => item.href !== '/sofas-sectionals'),
     ...utilityLinks,
-  ].filter((item, index, list) => list.findIndex((entry) => entry.href === item.href) === index)
+  ].filter(
+    (item, index, list) =>
+      item.href.startsWith('/') && list.findIndex((entry) => entry.href === item.href) === index
+  )
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>('nav:sofas-sectionals')
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const dropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const desktopNavRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     document.body.style.overflow = menuOpen || searchOpen ? 'hidden' : ''
@@ -110,6 +133,7 @@ export default function Header() {
       if (e.key === 'Escape') {
         setMenuOpen(false)
         setSearchOpen(false)
+        setOpenDropdown(null)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -117,9 +141,32 @@ export default function Header() {
   }, [])
 
   useEffect(() => {
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null
+      if (!target || !desktopNavRef.current?.contains(target)) {
+        setOpenDropdown(null)
+      }
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('touchstart', onPointerDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('touchstart', onPointerDown)
+    }
+  }, [])
+
+  useEffect(() => {
     setMenuOpen(false)
     setSearchOpen(false)
+    setOpenDropdown(null)
+    setMobileExpanded('nav:sofas-sectionals')
   }, [pathname])
+
+  useEffect(() => {
+    return () => {
+      if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current)
+    }
+  }, [])
 
   const searchResults = searchQuery.trim()
     ? allSearchLinks.filter((item) =>
@@ -127,8 +174,29 @@ export default function Header() {
       )
     : allSearchLinks.slice(0, 8)
 
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+  const isActive = (href: string) => {
+    if (!href || href.startsWith('nav:')) return false
+    return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+  }
+
+  const isParentActive = (item: NavItem) =>
+    (item.children || []).some((child) => isActive(child.href)) ||
+    (!item.children?.length && isActive(item.href))
+
+  const openMenu = (href: string) => {
+    if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current)
+    setOpenDropdown(href)
+  }
+
+  const closeMenuSoon = () => {
+    if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current)
+    dropdownTimeout.current = setTimeout(() => setOpenDropdown(null), 180)
+  }
+
+  const toggleDropdown = (href: string) => {
+    if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current)
+    setOpenDropdown((current) => (current === href ? null : href))
+  }
 
   return (
     <>
@@ -172,6 +240,7 @@ export default function Header() {
                 className="lg:hidden p-1.5 -ml-1"
                 onClick={() => {
                   setSearchOpen(false)
+                  setMobileExpanded('nav:sofas-sectionals')
                   setMenuOpen(true)
                 }}
                 aria-label="Open menu"
@@ -197,23 +266,94 @@ export default function Header() {
             </div>
 
             <nav
-              className="hidden lg:block min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]"
+              ref={desktopNavRef}
+              className="hidden lg:block min-w-0 flex-1 overflow-visible"
               aria-label="Shop categories"
             >
-              <div className="flex w-max min-w-full flex-nowrap items-center justify-center gap-x-2 xl:gap-x-3 2xl:gap-x-4">
-                {[...PRIMARY_NAV, { href: '/contact', label: 'Contact' }].map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`text-[10px] xl:text-[11px] 2xl:text-[12px] uppercase tracking-[0.04em] xl:tracking-[0.08em] font-sans font-medium whitespace-nowrap transition-colors duration-300 ${
-                      isActive(item.href)
-                        ? 'text-[#8B6B56]'
-                        : 'text-[#2c241c] hover:text-[#8B6B56]'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+              <div className="flex min-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 xl:gap-x-3 2xl:gap-x-4">
+                {[...PRIMARY_NAV, { href: '/contact', label: 'Contact' }].map((item) => {
+                  const hasChildren = Boolean(item.children?.length)
+                  const active = isParentActive(item)
+                  if (!hasChildren) {
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`text-[10px] xl:text-[11px] 2xl:text-[12px] uppercase tracking-[0.04em] xl:tracking-[0.08em] font-sans font-medium whitespace-nowrap transition-colors duration-300 ${
+                          active ? 'text-[#8B6B56]' : 'text-[#2c241c] hover:text-[#8B6B56]'
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    )
+                  }
+
+                  const isOpen = openDropdown === item.href
+
+                  return (
+                    <div
+                      key={item.href}
+                      className="relative"
+                      onMouseEnter={() => {
+                        if (window.matchMedia('(hover: hover)').matches) openMenu(item.href)
+                      }}
+                      onMouseLeave={closeMenuSoon}
+                    >
+                      <button
+                        type="button"
+                        className={`inline-flex items-center gap-0.5 py-1 text-[10px] xl:text-[11px] 2xl:text-[12px] uppercase tracking-[0.04em] xl:tracking-[0.08em] font-sans font-medium whitespace-nowrap transition-colors duration-300 ${
+                          active ? 'text-[#8B6B56]' : 'text-[#2c241c] hover:text-[#8B6B56]'
+                        }`}
+                        aria-label={`${isOpen ? 'Close' : 'Open'} ${item.label} menu`}
+                        aria-expanded={isOpen}
+                        aria-haspopup="true"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          toggleDropdown(item.href)
+                        }}
+                      >
+                        <span>{item.label}</span>
+                        <svg
+                          className={`w-3 h-3 opacity-70 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          viewBox="0 0 24 24"
+                          aria-hidden
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                        </svg>
+                      </button>
+                      <div
+                        className={`absolute left-0 top-full z-[80] min-w-[200px] pt-3 transition-all duration-150 ${
+                          isOpen
+                            ? 'visible opacity-100 translate-y-0'
+                            : 'invisible opacity-0 -translate-y-1 pointer-events-none'
+                        }`}
+                      >
+                        <div
+                          className="border border-[#e8e0d8] bg-white py-2 shadow-lg"
+                          onMouseEnter={() => openMenu(item.href)}
+                        >
+                          {(item.children || []).map((child) => (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              className={`block px-4 py-2.5 text-[11px] uppercase tracking-[0.12em] font-sans font-medium whitespace-nowrap transition-colors ${
+                                isActive(child.href)
+                                  ? 'text-[#8B6B56] bg-[#F8F5F2]'
+                                  : 'text-[#2c241c] hover:text-[#8B6B56] hover:bg-[#F8F5F2]'
+                              }`}
+                            >
+                              {child.title}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             </nav>
 
@@ -334,20 +474,68 @@ export default function Header() {
           <div className="flex-1 overflow-y-auto px-6 py-6">
             <nav>
               <ul className="space-y-1">
-                {PRIMARY_NAV.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center justify-between py-3.5 text-[15px] uppercase tracking-[0.14em] font-sans font-medium text-[#2c241c]"
-                    >
-                      <span>{item.label}</span>
-                      <svg className="w-4 h-4 text-[#8B6B56]" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                      </svg>
-                    </Link>
-                  </li>
-                ))}
+                {PRIMARY_NAV.map((item) => {
+                  const hasChildren = Boolean(item.children?.length)
+                  const expanded = mobileExpanded === item.href
+
+                  if (!hasChildren) {
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center justify-between py-3.5 text-[15px] uppercase tracking-[0.14em] font-sans font-medium text-[#2c241c]"
+                        >
+                          <span>{item.label}</span>
+                          <svg className="w-4 h-4 text-[#8B6B56]" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                          </svg>
+                        </Link>
+                      </li>
+                    )
+                  }
+
+                  return (
+                    <li key={item.href}>
+                      <button
+                        type="button"
+                        className="flex w-full items-center justify-between py-3.5 text-[15px] uppercase tracking-[0.14em] font-sans font-medium text-[#2c241c]"
+                        aria-label={`${expanded ? 'Collapse' : 'Expand'} ${item.label}`}
+                        aria-expanded={expanded}
+                        onClick={() => setMobileExpanded(expanded ? null : item.href)}
+                      >
+                        <span>{item.label}</span>
+                        <svg
+                          className={`w-4 h-4 text-[#8B6B56] transition-transform ${expanded ? 'rotate-90' : ''}`}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          viewBox="0 0 24 24"
+                          aria-hidden
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                      </button>
+                      <ul
+                        className={`mb-2 ml-3 border-l border-[#e8e0d8] pl-4 ${
+                          expanded ? 'block' : 'hidden'
+                        }`}
+                      >
+                        {(item.children || []).map((child) => (
+                          <li key={child.href}>
+                            <Link
+                              href={child.href}
+                              onClick={() => setMenuOpen(false)}
+                              className="block py-2.5 text-[13px] uppercase tracking-[0.14em] text-[#2c241c]"
+                            >
+                              {child.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  )
+                })}
               </ul>
 
               <div className="border-t border-[#e8e0d8] mt-5 pt-5">
