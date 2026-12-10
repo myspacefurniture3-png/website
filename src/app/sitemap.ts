@@ -19,8 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     { path: '', priority: 1, changeFrequency: 'weekly' as const },
     { path: '/custom', priority: 0.9, changeFrequency: 'monthly' as const },
-    { path: '/sofas', priority: 0.9, changeFrequency: 'weekly' as const },
-    { path: '/sectionals', priority: 0.9, changeFrequency: 'weekly' as const },
     { path: '/about', priority: 0.85, changeFrequency: 'monthly' as const },
     { path: '/contact', priority: 0.9, changeFrequency: 'monthly' as const },
     { path: '/faq', priority: 0.8, changeFrequency: 'monthly' as const },
@@ -36,10 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: item.priority,
     }))
 
-  // Sofas & Sectionals is split into /sofas and /sectionals (listed above) — omit the old combined URL.
-  const categoryRoutes = MAIN_CATEGORIES.filter(
-    (item) => item.slug !== 'sofas-sectionals' && isAllowed(item.href)
-  ).map((item) => ({
+  const categoryRoutes = MAIN_CATEGORIES.filter((item) => item.href && isAllowed(item.href)).map((item) => ({
     url: `${BASE}${item.href}`,
     lastModified: today,
     changeFrequency: 'weekly' as const,

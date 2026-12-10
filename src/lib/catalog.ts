@@ -7,17 +7,22 @@ import {
 /** Customer-facing collections shown in the nav, homepage, and footer. */
 export const MAIN_CATEGORIES = [
   {
-    title: 'Sofas & Sectionals',
-    slug: 'sofas-sectionals',
-    // Parent is a dropdown label only — not a page URL.
-    href: '',
-    image: 'https://cdn.sanity.io/images/p3lp3hwm/production/d21af07d771cd3904f9edb0012f6fa2c2b9a84c1-1811x868.png',
-    subtitle: 'Sofas, loveseats, and sectionals for living rooms that gather.',
+    title: 'Sofas',
+    slug: 'sofas',
+    href: '/sofas',
+    navGroup: 'Sofas & Sectionals',
+    image: 'https://cdn.sanity.io/images/p3lp3hwm/production/7ba0ab7af206026ea3b67ff56c03f09accb05290-1800x728.jpg',
+    subtitle: 'Sofas and loveseats for living rooms that gather.',
     order: 1,
-    children: [
-      { title: 'Sofas', href: '/sofas' },
-      { title: 'Sectionals', href: '/sectionals' },
-    ],
+  },
+  {
+    title: 'Sectionals',
+    slug: 'sectionals',
+    href: '/sectionals',
+    navGroup: 'Sofas & Sectionals',
+    image: 'https://cdn.sanity.io/images/p3lp3hwm/production/d21af07d771cd3904f9edb0012f6fa2c2b9a84c1-1811x868.png',
+    subtitle: 'Leather and fabric sectionals for lived-in living rooms.',
+    order: 1,
   },
   {
     title: 'Bedroom Sets',
@@ -89,7 +94,7 @@ export const SOFA_GALLERY_SLUGS = ['leather-sectionals', 'fabric-sectionals'] as
 
 /** Previous URLs that should resolve to the current category slugs. */
 export const CATEGORY_SLUG_REMAP: Record<string, string> = {
-  loveseats: 'sofas-sectionals',
+  loveseats: 'sofas',
   'dining-tables': 'dining-sets',
   'bunk-beds': 'kids-bunk-beds',
 }

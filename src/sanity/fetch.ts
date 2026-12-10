@@ -87,7 +87,7 @@ function mergeSofaGalleries(categories: Category[]): Category[] {
 
   return categories.map((item) => {
     const slug = CATEGORY_SLUG_REMAP[item.slug] || item.slug
-    if (slug !== 'sofas-sectionals') return item
+    if (slug !== 'sectionals') return item
     const sectionalShots = uniqueGallery(
       extras.flatMap((extra) => [
         ...extra.gallery,

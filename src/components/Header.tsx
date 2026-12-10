@@ -61,18 +61,27 @@ type NavItem = {
   children?: MainCategoryChild[]
 }
 
+function categoryNav(): NavItem[] {
+  const items: NavItem[] = []
+  for (const item of MAIN_CATEGORIES) {
+    const group = 'navGroup' in item ? item.navGroup : undefined
+    if (group) {
+      const href = `nav:${group}`
+      const existing = items.find((entry) => entry.href === href)
+      const child = { title: item.title, href: item.href }
+      if (existing) existing.children = [...(existing.children || []), child]
+      else items.push({ href, label: group, children: [child] })
+      continue
+    }
+    items.push({ href: item.href, label: item.title })
+  }
+  return items
+}
+
 const PRIMARY_NAV: NavItem[] = [
   { href: '/', label: 'Home' },
   { href: '/custom', label: 'Custom' },
-  ...MAIN_CATEGORIES.map((item) => {
-    const children = 'children' in item ? [...item.children] : undefined
-    return {
-      // Parents with dropdowns use a non-URL key so the label is never navigable.
-      href: children?.length ? `nav:${item.slug}` : item.href,
-      label: item.title,
-      children,
-    }
-  }),
+  ...categoryNav(),
 ]
 
 const utilityLinks = [
@@ -108,7 +117,7 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
-  const [mobileExpanded, setMobileExpanded] = useState<string | null>('nav:sofas-sectionals')
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>('nav:Sofas & Sectionals')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const dropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const desktopNavRef = useRef<HTMLElement>(null)
@@ -159,7 +168,7 @@ export default function Header() {
     setMenuOpen(false)
     setSearchOpen(false)
     setOpenDropdown(null)
-    setMobileExpanded('nav:sofas-sectionals')
+    setMobileExpanded('nav:Sofas & Sectionals')
   }, [pathname])
 
   useEffect(() => {
@@ -240,7 +249,7 @@ export default function Header() {
                 className="lg:hidden p-1.5 -ml-1"
                 onClick={() => {
                   setSearchOpen(false)
-                  setMobileExpanded('nav:sofas-sectionals')
+                  setMobileExpanded('nav:Sofas & Sectionals')
                   setMenuOpen(true)
                 }}
                 aria-label="Open menu"

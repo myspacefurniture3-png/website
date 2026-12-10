@@ -11,24 +11,12 @@ type ShopCategory = {
   slug: string
 }
 
-const SHOP_BY_CATEGORY: ShopCategory[] = MAIN_CATEGORIES.flatMap((item): ShopCategory[] => {
-  if ('children' in item && item.children?.length) {
-    return item.children.map((child) => ({
-      title: child.title,
-      href: child.href,
-      image: item.image,
-      slug: item.slug,
-    }))
-  }
-  return [
-    {
-      title: item.title,
-      href: item.href,
-      image: item.image,
-      slug: item.slug,
-    },
-  ]
-})
+const SHOP_BY_CATEGORY: ShopCategory[] = MAIN_CATEGORIES.map((item) => ({
+  title: item.title,
+  href: item.href,
+  image: item.image,
+  slug: item.slug,
+}))
 
 function CategoryTile({
   title,

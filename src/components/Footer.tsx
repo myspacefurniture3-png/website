@@ -69,23 +69,13 @@ export default function Footer() {
               Collections
             </h4>
             <ul className="space-y-3.5">
-              {MAIN_CATEGORIES.flatMap((item) =>
-                'children' in item && item.children?.length
-                  ? item.children.map((child) => (
-                      <li key={child.href}>
-                        <Link href={child.href} className={linkClass}>
-                          {child.title}
-                        </Link>
-                      </li>
-                    ))
-                  : [
-                      <li key={item.slug}>
-                        <Link href={item.href} className={linkClass}>
-                          {item.title}
-                        </Link>
-                      </li>,
-                    ]
-              )}
+              {MAIN_CATEGORIES.map((item) => (
+                <li key={item.slug}>
+                  <Link href={item.href} className={linkClass}>
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 

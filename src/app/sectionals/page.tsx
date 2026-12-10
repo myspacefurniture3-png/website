@@ -5,7 +5,7 @@ import CategoryGallery from '@/components/CategoryGallery'
 import RelatedCategories from '@/components/RelatedCategories'
 import { getCategories, getCategoryBySlug } from '@/sanity/fetch'
 import { collectionImages } from '@/lib/publicImages'
-import { MAIN_CATEGORIES, filterSofaSectionalGallery } from '@/lib/catalog'
+import { MAIN_CATEGORIES } from '@/lib/catalog'
 
 export const revalidate = 60
 
@@ -15,14 +15,14 @@ export const metadata = {
 }
 
 export default async function SectionalsPage() {
-  const category = await getCategoryBySlug('sofas-sectionals')
+  const category = await getCategoryBySlug('sectionals')
   if (!category) notFound()
 
-  const images = filterSofaSectionalGallery(collectionImages(category), 'sectionals')
+  const images = collectionImages(category)
   const countLabel = `${images.length} ${images.length === 1 ? 'piece' : 'pieces'}`
   const categories = await getCategories()
   const related = categories
-    .filter((item) => item.slug && item.slug !== 'sofas-sectionals')
+    .filter((item) => item.slug && item.slug !== 'sectionals')
     .map((item) => {
       const featured = MAIN_CATEGORIES.find((entry) => entry.slug === item.slug)
       const photos = collectionImages(item)
