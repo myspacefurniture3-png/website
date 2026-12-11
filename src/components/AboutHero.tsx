@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import Typewriter from '@/components/Typewriter'
 
 const VIDEO_SRC = '/videos/hero2.mp4'
-const POSTER_SRC = '/Website/IMG_4546.PNG'
+const POSTER_SRC =
+  'https://cdn.sanity.io/images/p3lp3hwm/production/d21af07d771cd3904f9edb0012f6fa2c2b9a84c1-1811x868.png?w=1800&auto=format&q=80&fit=max'
 
 export default function AboutHero() {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -61,7 +62,9 @@ export default function AboutHero() {
         src={POSTER_SRC}
         alt=""
         aria-hidden
-        className="absolute inset-0 z-0 h-full w-full object-cover"
+        className={`absolute inset-0 z-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
+          playing ? 'opacity-0' : 'opacity-100'
+        }`}
       />
       <video
         ref={videoRef}
