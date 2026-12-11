@@ -2,8 +2,13 @@ import Link from 'next/link'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { sizedImage } from '@/lib/publicImages'
+import { client } from '@/sanity/client'
+import { categoryBySlugQuery } from '@/sanity/queries'
+import type { Category } from '@/lib/types'
 
-const CUSTOM_PHOTOS = [
+export const revalidate = 60
+
+const DEFAULT_CUSTOM_PHOTOS = [
   {
     src: 'https://cdn.sanity.io/images/p3lp3hwm/production/d21af07d771cd3904f9edb0012f6fa2c2b9a84c1-1811x868.png',
     alt: 'Custom sofa and living room seating',
@@ -28,7 +33,24 @@ export const metadata = {
     'Design custom furniture with fabric, color, and size options at Myy Space Furniture in Roseville, CA.',
 }
 
-export default function CustomPage() {
+async function getCustomCategory(): Promise<Category | null> {
+  try {
+    return await client.fetch<Category | null>(categoryBySlugQuery, { slug: 'custom' })
+  } catch (error) {
+    console.error('Sanity custom category fetch failed, using fallback', error)
+    return null
+  }
+}
+
+export default async function CustomPage() {
+  const category = await getCustomCategory()
+  const sanityPhotos = (category?.gallery || []).filter((item) => item?.src)
+  const photos = sanityPhotos.length > 0 ? sanityPhotos : [...DEFAULT_CUSTOM_PHOTOS]
+  const title = category?.title || 'Custom'
+  const subtitle =
+    category?.subtitle ||
+    'Choose fabric, color, and size — we build furniture that fits your home perfectly.'
+
   return (
     <>
       <Header />
@@ -37,9 +59,9 @@ export default function CustomPage() {
           <p className="text-[12px] uppercase tracking-[0.22em] text-[#1a1a1a]/75 mb-4 font-sans font-medium">
             Made for you
           </p>
-          <h1 className="font-serif text-5xl md:text-7xl font-light tracking-wide">Custom</h1>
+          <h1 className="font-serif text-5xl md:text-7xl font-light tracking-wide">{title}</h1>
           <p className="mt-5 max-w-xl mx-auto text-sm md:text-base text-[#1a1a1a]/75 font-light leading-relaxed">
-            Choose fabric, color, and size — we build furniture that fits your home perfectly.
+            {subtitle}
           </p>
           <Link
             href="/contact"
@@ -52,12 +74,15 @@ export default function CustomPage() {
 
         <div className="max-w-[1400px] mx-auto px-4 md:px-6 pb-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            {CUSTOM_PHOTOS.map((photo) => (
-              <div key={photo.src} className="relative aspect-[4/5] overflow-hidden bg-[#e8e0d8]">
+            {photos.map((photo, index) => (
+              <div
+                key={`${photo.src}-${index}`}
+                className="relative aspect-[4/5] overflow-hidden bg-[#e8e0d8]"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={sizedImage(photo.src, 900)}
-                  alt={photo.alt}
+                  alt={photo.alt || title}
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
